@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>小马牧场 · 一格一伴（单机版）</title>
+  <style>
+:root {
+  --bg-top: #e8f5e9;
+  --bg-bottom: #fff8f0;
+  --card: rgba(255, 255, 255, 0.82);
+  --shadow: 0 12px 40px rgba(120, 140, 100, 0.18);
+  --text: #3d4f3a;
+  --text-dim: #6b7f66;
+  --line: rgba(255, 255, 255, 0.65);
+  --accent: #e8a0bf;
+  --accent-2: #9bc9ff;
+  --radius: 18px;
+  --cell-radius: 10px;
+  --pony-shadow: 0 4px 14px rgba(80, 60, 80, 0.2);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-bottom) 55%, #ffeef5 100%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  padding: env(safe-area-inset-top, 12px) 16px calc(16px + env(safe-area-inset-bottom, 0));
+}
+
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-emoji {
+  font-size: 2rem;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.08));
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.level-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.level-pill #level-label {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.lives-inline {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.dim {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.toolbar-btns {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.btn-compact {
+  padding-inline: 14px;
+  font-size: 0.82rem;
+}
+
+.toolbar-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-end;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.field-label {
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+.select {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 10px rgba(100, 120, 90, 0.12);
+  min-width: 8.5rem;
+  cursor: pointer;
+}
+
+.select:focus {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.btn {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--text);
+  box-shadow: 0 2px 10px rgba(100, 120, 90, 0.12);
+}
+
+.btn-ghost:hover {
+  background: #fff;
+}
+
+.btn-soft {
+  background: linear-gradient(135deg, #ffd6e8 0%, #e0f0ff 100%);
+  color: #5a3d52;
+  box-shadow: 0 4px 16px rgba(232, 160, 191, 0.35);
+}
+
+.btn-soft:hover {
+  box-shadow: 0 6px 20px rgba(232, 160, 191, 0.45);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #a8e6cf 0%, #88d4f0 100%);
+  color: #2d4a3e;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.main {
+  margin-bottom: 16px;
+}
+
+.board-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.board-card {
+  width: 100%;
+  max-width: min(92vw, 420px);
+  padding: 16px;
+  background: var(--card);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+.board {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  touch-action: none;
+}
+
+.cell {
+  position: relative;
+  border-radius: var(--cell-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  user-select: none;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.cell:hover {
+  filter: brightness(1.03);
+}
+
+.cell:active {
+  transform: scale(0.96);
+}
+
+.cell.has-pony {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), var(--pony-shadow);
+}
+
+.cell-excluded {
+  filter: saturate(0.92) brightness(0.97);
+}
+
+.mark-x {
+  font-size: clamp(0.95rem, 4.5vmin, 1.55rem);
+  font-size: clamp(0.95rem, 72cqmin, 1.55rem);
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  flex-shrink: 0;
+  -webkit-text-stroke: 0.045em rgba(55, 45, 52, 0.45);
+  paint-order: stroke fill;
+  text-shadow:
+    0 0 0.12em rgba(255, 255, 255, 0.95),
+    0 0.08em 0.12em rgba(40, 35, 45, 0.35),
+    0 -0.02em 0.08em rgba(255, 255, 255, 0.4);
+  letter-spacing: -0.06em;
+  font-family: system-ui, "Segoe UI", sans-serif;
+}
+
+.cell.invalid-flash {
+  animation: shake 0.45s ease;
+}
+
+.cell.hint-pulse {
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    0 0 0 3px rgba(255, 182, 210, 0.9);
+  animation: pulse 1.2s ease infinite;
+}
+
+.cell.neighbor-block {
+  outline: 2px dashed rgba(255, 255, 255, 0.55);
+  outline-offset: -2px;
+}
+
+.pony {
+  font-size: clamp(0.8rem, 4.6vmin, 1.75rem);
+  font-size: clamp(0.8rem, 68cqmin, 1.75rem);
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.hint-line {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  min-height: 2.6em;
+  line-height: 1.35;
+}
+
+.footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.modal {
+  border: none;
+  border-radius: 20px;
+  padding: 0;
+  max-width: min(92vw, 400px);
+  box-shadow: 0 24px 80px rgba(60, 80, 60, 0.25);
+}
+
+.modal::backdrop {
+  background: rgba(90, 110, 90, 0.35);
+  backdrop-filter: blur(4px);
+}
+
+.modal-inner {
+  padding: 22px 22px 18px;
+  margin: 0;
+}
+
+.modal-inner h2 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+}
+
+.rules-list {
+  margin: 0 0 8px;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.rules-list li {
+  margin-bottom: 8px;
+}
+
+.modal-close {
+  border: none;
+  cursor: pointer;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.08);
+  }
+}
+
+@media (max-width: 380px) {
+  .header-actions .btn-ghost {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  .brand-text h1 {
+    font-size: 1.15rem;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-emoji" aria-hidden="true">🐴</span>
+        <div class="brand-text">
+          <h1>小马牧场</h1>
+          <p class="tagline">一格一伴 · 各安其所</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost" id="btn-rules" title="玩法说明">玩法</button>
+        <button type="button" class="btn btn-soft" id="btn-hint">轻柔提示</button>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <div class="level-pill">
+        <span id="level-label">随机草场</span>
+        <span class="dim" id="level-sub">5×5</span>
+        <span class="dim lives-inline" id="lives-line" aria-live="polite">本关命数：❤️❤️❤️ 3/3</span>
+      </div>
+      <div class="toolbar-btns">
+        <button type="button" class="btn btn-ghost" id="btn-back" aria-label="上一题">←</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset" aria-label="重置本关">重来</button>
+        <button type="button" class="btn btn-soft btn-compact" id="btn-new" aria-label="新一题">新题</button>
+      </div>
+    </section>
+
+    <section class="toolbar-extra">
+      <label class="field">
+        <span class="field-label">规格</span>
+        <select id="select-n" class="select" title="无尽模式下新题的棋盘边长">
+          <option value="4">4×4</option>
+          <option value="5" selected>5×5</option>
+          <option value="6">6×6</option>
+          <option value="7">7×7</option>
+          <option value="8">8×8</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">题库</span>
+        <select id="select-mode" class="select" title="无尽随机或固定练习关">
+          <option value="endless" selected>无尽随机（可刷新）</option>
+          <option value="p0">练习 · 萌芽 4×4</option>
+          <option value="p1">练习 · 薄荷 5×5</option>
+          <option value="p2">练习 · 薰衣草 6×6</option>
+          <option value="p3">练习 · 星莓 7×7</option>
+        </select>
+      </label>
+    </section>
+
+    <main class="main">
+      <div class="board-wrap">
+        <div class="board-card">
+          <div id="board" class="board" role="grid" aria-label="牧场棋盘"></div>
+          <p class="hint-line" id="status-line">首次打开会弹规则 · 单击切换叉叉，也可左键拖过 · 双击确认小马 · 每关 3 条命</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>谜底唯一 · 单击或拖叉 · 双击确认 · 首访弹规则 · 无尽可分享链接</span>
+    </footer>
+  </div>
+
+  <dialog id="rules-dialog" class="modal">
+    <form method="dialog" class="modal-inner">
+      <h2>怎么玩</h2>
+      <ul class="rules-list">
+        <li>棋盘是 <strong>N×N</strong>，被分成 <strong>N 个颜色牧场</strong>。</li>
+        <li>放 <strong>N 匹小马</strong>：每个牧场、每一行、每一列都恰好一匹。</li>
+        <li>任意两匹马在 <strong>上下左右与四个斜角</strong> 都不能挨着。</li>
+        <li>本关答案<strong>只有一个</strong>；按「轻柔提示」只会帮你缩小思路，不会直接贴答案。</li>
+        <li><strong>单击</strong>格子可切换这一格的叉叉（有则去掉、无则画上）。<strong>按住左键拖过</strong>可连续画叉；从<strong>已有叉的格子起拖</strong>再扫过可擦掉多格。</li>
+        <li><strong>仅第一次</strong>打开本页会自动弹出说明（已用本机记住）；之后请点右上角「玩法」随时查看。</li>
+        <li>每关 <strong>3 条命</strong>：双击错一格扣 1 条，归零则清空本关叉叉与确认并重来；<strong>全部双击正确</strong>自动进入下一关。</li>
+        <li><strong>无尽随机</strong>可一直点「新题」刷新；地址栏带 <code>?n=边长&amp;seed=种子</code> 可复现同一盘。</li>
+      </ul>
+      <button type="submit" class="btn btn-primary modal-close">知道啦</button>
+    </form>
+  </dialog>
+
+  <script>
+/** 字符串种子 → 确定性 PRNG（Mulberry32） */function seedToUint(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
+ * @param {string} seedStr
+ * @returns {{ next: () => number, int: (n: number) => number, shuffle: <T>(arr: T[]) => T[] }}
+ */function createRng(seedStr) {
+  let a = seedToUint(String(seedStr));
+  if (a === 0) a = 0x811c9dc5;
+
+  function next() {
+    let t = (a += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  function int(n) {
+    if (n <= 0) return 0;
+    return Math.floor(next() * n);
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = int(i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  return { next, int, shuffle };
+}function randomSeedString() {
+  if (globalThis.crypto?.getRandomValues) {
+    const u = new Uint32Array(4);
+    crypto.getRandomValues(u);
+    return Array.from(u, (x) => x.toString(36)).join("");
+  }
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
+
+
+/**
+ * 统计在给定区域划分下满足：每行每列各一、每区域各一、八邻不相邻的解的个数。
+ * 超过 maxCount 提前停止（用于唯一解检测）。
+ */function countSolutions(n, regions, maxCount = 2) {
+  const usedCol = new Array(n).fill(false);
+  const regionPony = new Array(n).fill(false);
+  const colAtRow = new Array(n).fill(-1);
+  let count = 0;
+
+  function dfs(row) {
+    if (count >= maxCount) return;
+    if (row === n) {
+      count++;
+      return;
+    }
+    for (let col = 0; col < n; col++) {
+      if (usedCol[col]) continue;
+      const reg = regions[row][col];
+      if (regionPony[reg]) continue;
+      let ok = true;
+      for (let pr = 0; pr < row; pr++) {
+        const pc = colAtRow[pr];
+        if (Math.max(Math.abs(row - pr), Math.abs(col - pc)) < 2) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      usedCol[col] = true;
+      regionPony[reg] = true;
+      colAtRow[row] = col;
+      dfs(row + 1);
+      if (count >= maxCount) return;
+      colAtRow[row] = -1;
+      regionPony[reg] = false;
+      usedCol[col] = false;
+    }
+  }
+
+  dfs(0);
+  return count;
+}
+
+/** 返回第一个解（用于提示/答案），若无解返回 null */function findOneSolution(n, regions) {
+  const usedCol = new Array(n).fill(false);
+  const regionPony = new Array(n).fill(false);
+  const colAtRow = new Array(n).fill(-1);
+
+  function dfs(row) {
+    if (row === n) return true;
+    for (let col = 0; col < n; col++) {
+      if (usedCol[col]) continue;
+      const reg = regions[row][col];
+      if (regionPony[reg]) continue;
+      let ok = true;
+      for (let pr = 0; pr < row; pr++) {
+        const pc = colAtRow[pr];
+        if (Math.max(Math.abs(row - pr), Math.abs(col - pc)) < 2) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      usedCol[col] = true;
+      regionPony[reg] = true;
+      colAtRow[row] = col;
+      if (dfs(row + 1)) return true;
+      colAtRow[row] = -1;
+      regionPony[reg] = false;
+      usedCol[col] = false;
+    }
+    return false;
+  }
+
+  if (!dfs(0)) return null;
+  return colAtRow.slice();
+}
+
+
+
+const REGION_PALETTES = [
+  ["#c8e6c9", "#ffccbc", "#b3e5fc", "#e1bee7", "#fff9c4", "#f8bbd9", "#d1c4e9", "#b2dfdb"],
+];
+
+/** @typedef {{ next: () => number, int: (n: number) => number, shuffle: <T>(a: T[]) => T[] }} Rng */
+
+/** 生成一行 N 个列号的合法排列：任意两格 Chebyshev 距离 >= 2 */
+function randomValidPermutation(n, tries, rng) {
+  const cols = Array.from({ length: n }, (_, i) => i);
+  for (let t = 0; t < tries; t++) {
+    rng.shuffle(cols);
+    let ok = true;
+    for (let i = 0; i < n && ok; i++) {
+      for (let j = i + 1; j < n; j++) {
+        if (Math.max(Math.abs(i - j), Math.abs(cols[i] - cols[j])) < 2) {
+          ok = false;
+          break;
+        }
+      }
+    }
+    if (ok) return cols.slice();
+  }
+  return null;
+}
+
+/** 根据解格 (r,c) 生长连通区域，每个区域恰含一个解格 */
+function growRegionsFromSolution(n, solutionCols, rng) {
+  const owner = Array.from({ length: n }, () => Array(n).fill(-1));
+  const seeds = [];
+  for (let r = 0; r < n; r++) {
+    const c = solutionCols[r];
+    owner[r][c] = r;
+    seeds.push([r, c, r]);
+  }
+
+  const unassigned = [];
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (owner[r][c] === -1) unassigned.push([r, c]);
+    }
+  }
+  rng.shuffle(unassigned);
+
+  for (const [r, c] of unassigned) {
+    const neighbors = [];
+    const dirs = [
+      [0, 1],
+      [0, -1],
+      [1, 0],
+      [-1, 0],
+    ];
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
+      if (owner[nr][nc] >= 0) neighbors.push(owner[nr][nc]);
+    }
+    if (neighbors.length === 0) {
+      owner[r][c] = rng.int(n);
+      continue;
+    }
+    owner[r][c] = neighbors[rng.int(neighbors.length)];
+  }
+
+  const regions = Array.from({ length: n }, () => Array(n).fill(0));
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      regions[r][c] = owner[r][c];
+    }
+  }
+  return regions;
+}
+
+/** 修正：确保每个标号 0..n-1 的区域都至少出现一次 */
+function relabelRegions(n, regions) {
+  const present = new Set();
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) present.add(regions[r][c]);
+  }
+  const ids = Array.from(present).sort((a, b) => a - b);
+  if (ids.length === n) {
+    const map = new Map();
+    ids.forEach((id, i) => map.set(id, i));
+    return regions.map((row) => row.map((x) => map.get(x)));
+  }
+  return null;
+}
+
+/**
+ * 尝试生成唯一解关卡
+ * @param {Rng} rng
+ * @returns {{ n: number, regions: number[][], solution: number[], colors: string[] } | null}
+ */function generateUniqueLevel(n, maxAttempts = 400, rng = createRng(randomSeedString())) {
+  const permTries = Math.max(8000, n * 2000);
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const perm = randomValidPermutation(n, permTries, rng);
+    if (!perm) continue;
+    let regions = growRegionsFromSolution(n, perm, rng);
+    const fixed = relabelRegions(n, regions);
+    if (!fixed) continue;
+    regions = fixed;
+    if (countSolutions(n, regions, 2) !== 1) continue;
+
+    const palette = REGION_PALETTES[0].slice(0, n);
+    rng.shuffle(palette);
+
+    return {
+      n,
+      regions,
+      solution: perm,
+      colors: palette,
+    };
+  }
+  return null;
+}
+
+/**
+ * 用固定种子生成与 `n` 对应的唯一解关卡（可用于分享链接复现）
+ * @returns {{ n: number, regions: number[][], solution: number[], colors: string[], seed: string } | null}
+ */function generateUniqueLevelFromSeed(n, seedStr, maxAttempts = 4000) {
+  const rng = createRng(`${n}|${seedStr}`);
+  const level = generateUniqueLevel(n, maxAttempts, rng);
+  if (!level) return null;
+  return { ...level, seed: String(seedStr) };
+}function buildLevelPack(sizes) {
+  const levels = [];
+  const themes = ["春野", "花坡", "湖畔", "云杉", "暮色", "星莓", "暖风", "雨后"];
+  let idx = 0;
+  for (const n of sizes) {
+    const g = generateUniqueLevel(n, n <= 5 ? 500 : 1200);
+    if (g) {
+      levels.push({
+        id: idx + 1,
+        name: themes[Math.min(idx, themes.length - 1)],
+        ...g,
+      });
+      idx++;
+    }
+  }
+  if (levels.length === 0) {
+    const fallback = generateUniqueLevel(4, 5000);
+    if (fallback) {
+      levels.push({ id: 1, name: "春野", ...fallback });
+    }
+  }
+  return levels;
+}
+
+
+/** 预置关卡（唯一解已校验），用于首次加载与生成失败兜底 */const HANDCRAFTED_LEVELS = [
+  {
+    n: 4,
+    name: "萌芽",
+    regions: [
+      [0, 1, 1, 2],
+      [0, 0, 1, 2],
+      [3, 0, 2, 2],
+      [3, 3, 3, 2],
+    ],
+    solution: [2, 0, 3, 1],
+    colors: ["#c8e6c9", "#ffccbc", "#b3e5fc", "#e1bee7"],
+  },
+  {
+    n: 5,
+    name: "薄荷",
+    regions: [
+      [3, 3, 3, 3, 0],
+      [3, 1, 1, 1, 3],
+      [2, 1, 1, 3, 3],
+      [4, 4, 3, 3, 3],
+      [4, 4, 3, 3, 3],
+    ],
+    solution: [4, 2, 0, 3, 1],
+    colors: ["#c8e6c9", "#ffccbc", "#b3e5fc", "#e1bee7", "#fff9c4"],
+  },
+  {
+    n: 6,
+    name: "薰衣草",
+    regions: [
+      [1, 1, 0, 0, 0, 0],
+      [1, 1, 1, 0, 0, 0],
+      [1, 0, 0, 0, 2, 4],
+      [3, 0, 0, 1, 4, 4],
+      [0, 0, 1, 1, 1, 4],
+      [5, 5, 5, 1, 1, 4],
+    ],
+    solution: [3, 1, 4, 0, 5, 2],
+    colors: ["#c8e6c9", "#ffccbc", "#b3e5fc", "#e1bee7", "#fff9c4", "#f8bbd9"],
+  },
+  {
+    n: 7,
+    name: "星莓",
+    regions: [
+      [0, 0, 0, 1, 1, 0, 0],
+      [1, 1, 1, 1, 1, 0, 0],
+      [1, 1, 2, 1, 1, 1, 0],
+      [4, 1, 2, 4, 3, 3, 0],
+      [0, 0, 0, 4, 4, 3, 1],
+      [5, 0, 0, 4, 0, 0, 1],
+      [5, 2, 2, 2, 0, 6, 6],
+    ],
+    solution: [1, 4, 2, 5, 3, 0, 6],
+    colors: ["#c8e6c9", "#ffccbc", "#b3e5fc", "#e1bee7", "#fff9c4", "#f8bbd9", "#d1c4e9", "#b2dfdb"],
+  },
+];
+
+
+
+function chebyshev(ax, ay, bx, by) {
+  return Math.max(Math.abs(ax - bx), Math.abs(ay - by));
+}class PonyPastureGame {
+  /**
+   * @param {{ n: number, regions: number[][], solution: number[], colors: string[], name?: string, id?: number }} level
+   */
+  constructor(level) {
+    this.level = level;
+    this.n = level.n;
+    this.regions = level.regions;
+    this.colors = level.colors;
+    /** @type {Set<string>} */
+    this.excluded = new Set();
+    /** @type {Set<string>} 双击确认且与谜底一致 */
+    this.confirmed = new Set();
+    this.cachedSolution = level.solution
+      ? level.solution.slice()
+      : findOneSolution(this.n, this.regions);
+  }
+
+  key(r, c) {
+    return `${r},${c}`;
+  }
+
+  isExcluded(r, c) {
+    return this.excluded.has(this.key(r, c));
+  }
+
+  isConfirmed(r, c) {
+    return this.confirmed.has(this.key(r, c));
+  }
+
+  getConfirmedList() {
+    return Array.from(this.confirmed.keys()).map((k) => {
+      const [r, c] = k.split(",").map(Number);
+      return { r, c };
+    });
+  }
+
+  /** 单击：切换「排除」叉叉；已确认的格不可切换 */
+  toggleExclude(r, c) {
+    const k = this.key(r, c);
+    if (this.confirmed.has(k)) return { ok: false, reason: "confirmed" };
+    if (this.excluded.has(k)) {
+      this.excluded.delete(k);
+      return { ok: true, action: "unexclude" };
+    }
+    this.excluded.add(k);
+    return { ok: true, action: "exclude" };
+  }
+
+  /**
+   * 涂抹一笔：`add` 只加叉，`clear` 只去叉（已由确认的格不动）
+   * @param {"add"|"clear"} mode
+   */
+  paintStrokeCell(r, c, mode) {
+    const k = this.key(r, c);
+    if (this.confirmed.has(k)) return { changed: false };
+    if (mode === "add") {
+      if (this.excluded.has(k)) return { changed: false };
+      this.excluded.add(k);
+      return { changed: true };
+    }
+    if (mode === "clear") {
+      if (!this.excluded.has(k)) return { changed: false };
+      this.excluded.delete(k);
+      return { changed: true };
+    }
+    return { changed: false };
+  }
+
+  /**
+   * 双击：尝试确认为小马位
+   * @returns {{ ok: boolean, reason?: string, correct?: boolean, duplicate?: boolean }}
+   */
+  tryConfirm(r, c) {
+    const k = this.key(r, c);
+    if (this.excluded.has(k)) return { ok: false, reason: "excluded" };
+    if (this.confirmed.has(k)) return { ok: true, duplicate: true, correct: true };
+    const sol = this.cachedSolution;
+    if (!sol) return { ok: false, reason: "nosol" };
+    if (sol[r] === c) {
+      this.confirmed.add(k);
+      this.excluded.delete(k);
+      return { ok: true, correct: true };
+    }
+    return { ok: true, correct: false };
+  }
+
+  reset() {
+    this.excluded.clear();
+    this.confirmed.clear();
+  }
+
+  /** 所有谜底格均已双击确认 */
+  isSolved() {
+    const sol = this.cachedSolution;
+    if (!sol || this.confirmed.size !== this.n) return false;
+    for (let r = 0; r < this.n; r++) {
+      if (!this.confirmed.has(this.key(r, sol[r]))) return false;
+    }
+    return true;
+  }
+
+  /** 提示：参考已确认马的位置做简单遮挡（与旧版放置规则一致） */
+  getHintCell() {
+    const sol = this.cachedSolution;
+    if (!sol) return null;
+
+    for (let r = 0; r < this.n; r++) {
+      const c = sol[r];
+      if (this.isConfirmed(r, c)) continue;
+
+      let blocked = false;
+      for (const { r: pr, c: pc } of this.getConfirmedList()) {
+        if (pr === r || pc === c) {
+          blocked = true;
+          break;
+        }
+        const reg = this.regions[r][c];
+        if (this.regions[pr][pc] === reg) {
+          blocked = true;
+          break;
+        }
+        if (chebyshev(r, c, pr, pc) < 2) {
+          blocked = true;
+          break;
+        }
+      }
+      if (!blocked) return { r, c };
+    }
+
+    for (let r = 0; r < this.n; r++) {
+      const c = sol[r];
+      if (!this.isConfirmed(r, c)) return { r, c };
+    }
+    return null;
+  }
+}function verifyLevelUnique(n, regions) {
+  return countSolutions(n, regions, 2) === 1;
+}
+
+
+/**
+ * 用 Web Audio 合成短音效（无外链音频，方便单机版打包）
+ */function createSoundKit() {
+  /** @type {AudioContext | null} */
+  let ctx = null;
+
+  function ensure() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) ctx = new AC();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function tone(freq, duration, type = "sine", peak = 0.07, slide = 0) {
+    const c = ensure();
+    if (!c) return;
+    const t0 = c.currentTime;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slide !== 0) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t0 + duration);
+    }
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(peak, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.04);
+  }
+
+  return {
+    unlock: ensure,
+
+    exclude() {
+      tone(680, 0.05, "sine", 0.055);
+    },
+
+    unexclude() {
+      tone(420, 0.05, "sine", 0.04);
+    },
+
+    confirmOk() {
+      const c = ensure();
+      if (!c) return;
+      const t0 = c.currentTime;
+      [880, 1100].forEach((f, i) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, t0 + i * 0.045);
+        g.gain.setValueAtTime(0, t0 + i * 0.045);
+        g.gain.linearRampToValueAtTime(0.06, t0 + i * 0.045 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0008, t0 + i * 0.045 + 0.11);
+        osc.start(t0 + i * 0.045);
+        osc.stop(t0 + i * 0.045 + 0.14);
+      });
+    },
+
+    wrong() {
+      const c = ensure();
+      if (!c) return;
+      const t0 = c.currentTime;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(220, t0);
+      osc.frequency.exponentialRampToValueAtTime(90, t0 + 0.18);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.09, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.2);
+      osc.start(t0);
+      osc.stop(t0 + 0.24);
+    },
+
+    win() {
+      const c = ensure();
+      if (!c) return;
+      const seq = [523.25, 659.25, 783.99, 1046.5];
+      seq.forEach((f, i) => {
+        window.setTimeout(() => tone(f, 0.14, "sine", 0.065 + i * 0.01), i * 95);
+      });
+    },
+
+    lifeReset() {
+      tone(300, 0.08, "sine", 0.05, -80);
+      window.setTimeout(() => tone(240, 0.1, "sine", 0.045, -40), 70);
+    },
+
+    reset() {
+      tone(500, 0.06, "sine", 0.04);
+      window.setTimeout(() => tone(360, 0.07, "sine", 0.035), 55);
+    },
+  };
+}
+
+
+
+const sfx = createSoundKit();
+
+const RULES_SEEN_KEY = "ponyPasture_rulesSeen_v1";
+
+const STACK_MAX = 48;
+const MAX_LIVES = 3;
+/** 移动超过此像素才视为「拖动画叉」，避免和双击打架 */
+const PAINT_DRAG_PX = 7;
+/** 单击与双击区分：晚于此毫秒才算单击画叉 */
+const SINGLE_TAP_MS = 280;
+
+const boardEl = document.getElementById("board");
+const statusEl = document.getElementById("status-line");
+const levelLabel = document.getElementById("level-label");
+const levelSub = document.getElementById("level-sub");
+const livesEl = document.getElementById("lives-line");
+const rulesDialog = document.getElementById("rules-dialog");
+const selectN = document.getElementById("select-n");
+const selectMode = document.getElementById("select-mode");
+const btnBack = document.getElementById("btn-back");
+const btnNew = document.getElementById("btn-new");
+
+/** @type {PonyPastureGame | null} */
+let game = null;
+let hintTimer = null;
+/** 当前关剩余命数 */
+let lives = MAX_LIVES;
+/** @type {{ mode: "add"|"clear"|null, painted: Set<string>, startX: number, startY: number, startHit: {r:number,c:number,key:string}, pointerId: number } | null} */
+let paintDrag = null;
+let paintRenderRaf = 0;
+/** 涂抹时音效节流 */
+let lastPaintSfx = 0;
+/** 涂抹结束后忽略紧随的一次 click，避免误触单击 */
+let ignoreNextBoardClick = false;
+let ignoreBoardClickTimer = 0;
+let excludeTapTimer = null;
+
+let endlessStack = [];
+let endlessPos = -1;
+
+function message(text) {
+  statusEl.textContent = text;
+}
+
+function renderLives() {
+  if (!livesEl) return;
+  const hearts = "❤️".repeat(Math.max(0, lives)) + "🤍".repeat(Math.max(0, MAX_LIVES - lives));
+  livesEl.textContent = `本关命数：${hearts} ${lives}/${MAX_LIVES}`;
+}
+
+function isEndlessMode() {
+  return selectMode.value === "endless";
+}
+
+function getPracticeIndex() {
+  const v = selectMode.value;
+  if (v.startsWith("p")) return parseInt(v.slice(1), 10);
+  return -1;
+}
+
+function clearHintClass() {
+  boardEl.querySelectorAll(".cell.hint-pulse").forEach((el) => el.classList.remove("hint-pulse"));
+  if (hintTimer) {
+    clearTimeout(hintTimer);
+    hintTimer = null;
+  }
+}
+
+function syncUrlFromTop() {
+  if (!isEndlessMode() || endlessPos < 0) return;
+  const top = endlessStack[endlessPos];
+  if (!top?.seed) return;
+  const params = new URLSearchParams();
+  params.set("n", String(top.n));
+  params.set("seed", top.seed);
+  const url = `${window.location.pathname}?${params.toString()}`;
+  window.history.replaceState(null, "", url);
+}
+
+function tryLoadUrlPuzzle() {
+  const params = new URLSearchParams(window.location.search);
+  const n = parseInt(params.get("n") || "", 10);
+  const seed = params.get("seed");
+  if (!seed || Number.isNaN(n) || n < 4 || n > 8) return false;
+
+  const tries = n >= 8 ? 12_000 : n >= 7 ? 8000 : 5000;
+  const g = generateUniqueLevelFromSeed(n, seed, tries);
+  if (!g) return false;
+
+  endlessStack = [
+    {
+      n: g.n,
+      seed: g.seed,
+      regions: g.regions,
+      solution: g.solution,
+      colors: g.colors,
+    },
+  ];
+  endlessPos = 0;
+  selectN.value = String(n);
+  selectMode.value = "endless";
+  return true;
+}
+
+function pushEndlessEntry(entry) {
+  const cut = endlessStack.slice(0, endlessPos + 1);
+  cut.push(entry);
+  endlessStack = cut;
+  endlessPos = cut.length - 1;
+  while (endlessStack.length > STACK_MAX) {
+    endlessStack.shift();
+    endlessPos--;
+  }
+}
+
+function generateOneEndless(n) {
+  const attempts = n >= 8 ? 12 : n >= 7 ? 10 : 8;
+  for (let k = 0; k < attempts; k++) {
+    const seed = randomSeedString();
+    const tries = n >= 8 ? 12_000 : n >= 7 ? 8000 : 5000;
+    const g = generateUniqueLevelFromSeed(n, seed, tries);
+    if (g) {
+      return {
+        n: g.n,
+        seed: g.seed,
+        regions: g.regions,
+        solution: g.solution,
+        colors: g.colors,
+      };
+    }
+  }
+  return null;
+}
+
+function startRound() {
+  lives = MAX_LIVES;
+  renderLives();
+}
+
+function mountFromEndlessEntry(entry) {
+  const L = {
+    id: 0,
+    name: "随机草场",
+    n: entry.n,
+    regions: entry.regions,
+    solution: entry.solution,
+    colors: entry.colors,
+    seed: entry.seed,
+  };
+  game = new PonyPastureGame(L);
+  levelLabel.textContent = "无尽随机";
+  const short =
+    entry.seed && entry.seed.length > 10 ? `${entry.seed.slice(0, 8)}…` : entry.seed || "";
+  levelSub.textContent = short ? `${entry.n}×${entry.n} · ${short}` : `${entry.n}×${entry.n}`;
+  startRound();
+  renderBoard();
+  btnBack.disabled = endlessPos <= 0;
+  btnNew.disabled = false;
+  message("单击切换叉叉；也可按住左键拖过画一排。双击确认小马。每关 3 条命。");
+  syncUrlFromTop();
+}
+
+function mountPractice(index) {
+  const L = HANDCRAFTED_LEVELS[index];
+  if (!L) return;
+  game = new PonyPastureGame(L);
+  levelLabel.textContent = `练习 ${index + 1} / ${HANDCRAFTED_LEVELS.length}`;
+  levelSub.textContent = `${L.name} · ${L.n}×${L.n}`;
+  startRound();
+  renderBoard();
+  btnBack.disabled = true;
+  btnNew.disabled = true;
+  message(`固定练习「${L.name}」：单击/拖叉、双击确认，通关后进下一练习`);
+}
+
+function ensureEndlessBoot() {
+  btnNew.disabled = false;
+  if (endlessStack.length > 0 && endlessPos >= 0) {
+    mountFromEndlessEntry(endlessStack[endlessPos]);
+    return;
+  }
+  const n = parseInt(selectN.value, 10) || 5;
+  const entry = generateOneEndless(n);
+  if (!entry) {
+    message("这一规格暂时难生成，换小一号规格或再点一次「新题」试试");
+    return;
+  }
+  endlessStack = [entry];
+  endlessPos = 0;
+  mountFromEndlessEntry(entry);
+}
+
+function cellFromClientPoint(clientX, clientY) {
+  const el = document.elementFromPoint(clientX, clientY);
+  const cell = el && el.closest && el.closest(".cell");
+  if (!cell || !boardEl.contains(cell)) return null;
+  const r = parseInt(cell.dataset.r, 10);
+  const c = parseInt(cell.dataset.c, 10);
+  if (Number.isNaN(r) || Number.isNaN(c)) return null;
+  return { r, c, key: `${r},${c}` };
+}
+
+function schedulePaintBoardRender() {
+  if (paintRenderRaf) return;
+  paintRenderRaf = requestAnimationFrame(() => {
+    paintRenderRaf = 0;
+    renderBoard();
+  });
+}
+
+function paintApplyCell(r, c) {
+  if (!paintDrag || !game || paintDrag.mode === null) return;
+  const k = `${r},${c}`;
+  if (paintDrag.painted.has(k)) return;
+  paintDrag.painted.add(k);
+  const res = game.paintStrokeCell(r, c, paintDrag.mode);
+  if (res.changed) {
+    const now = performance.now();
+    if (now - lastPaintSfx > 45) {
+      lastPaintSfx = now;
+      if (paintDrag.mode === "add") sfx.exclude();
+      else sfx.unexclude();
+    }
+    schedulePaintBoardRender();
+  }
+}
+
+function onBoardPointerDown(ev) {
+  if (!game) return;
+  if (ev.pointerType === "mouse" && ev.button !== 0) return;
+  clearExcludeTapTimer();
+  const hit = cellFromClientPoint(ev.clientX, ev.clientY);
+  if (!hit) return;
+  if (game.isConfirmed(hit.r, hit.c)) {
+    message("小马已确认的格子不能拖叉叉哦～");
+    return;
+  }
+  clearHintClass();
+  paintDrag = {
+    mode: null,
+    painted: new Set(),
+    startX: ev.clientX,
+    startY: ev.clientY,
+    startHit: hit,
+    pointerId: ev.pointerId,
+  };
+  try {
+    boardEl.setPointerCapture(ev.pointerId);
+  } catch (_) {}
+}
+
+function onBoardPointerMove(ev) {
+  if (!paintDrag || !game) return;
+  if (ev.pointerId !== paintDrag.pointerId) return;
+  const dx = ev.clientX - paintDrag.startX;
+  const dy = ev.clientY - paintDrag.startY;
+  if (paintDrag.mode === null) {
+    if (Math.hypot(dx, dy) < PAINT_DRAG_PX) return;
+    paintDrag.mode = game.isExcluded(paintDrag.startHit.r, paintDrag.startHit.c) ? "clear" : "add";
+    paintApplyCell(paintDrag.startHit.r, paintDrag.startHit.c);
+  }
+  const hit = cellFromClientPoint(ev.clientX, ev.clientY);
+  if (hit) paintApplyCell(hit.r, hit.c);
+}
+
+function endPaintDrag(ev) {
+  if (!paintDrag) return;
+  if (ev.pointerId !== undefined && ev.pointerId !== paintDrag.pointerId) return;
+  const strokeWasPaint = paintDrag.mode !== null;
+  if (strokeWasPaint) {
+    if (paintRenderRaf) {
+      cancelAnimationFrame(paintRenderRaf);
+      paintRenderRaf = 0;
+    }
+    renderBoard();
+    message(
+      paintDrag.mode === "add"
+        ? "继续拖过可以加叉；从有叉格起拖可擦掉；单击也能切换一格叉叉～"
+        : "叉叉擦掉了；空格起拖再画，或单击切换～"
+    );
+  }
+  try {
+    if (paintDrag.pointerId != null) boardEl.releasePointerCapture(paintDrag.pointerId);
+  } catch (_) {}
+  paintDrag = null;
+  if (strokeWasPaint) {
+    ignoreNextBoardClick = true;
+    if (ignoreBoardClickTimer) clearTimeout(ignoreBoardClickTimer);
+    ignoreBoardClickTimer = window.setTimeout(() => {
+      ignoreNextBoardClick = false;
+      ignoreBoardClickTimer = 0;
+    }, 450);
+  }
+}
+
+function clearExcludeTapTimer() {
+  if (excludeTapTimer !== null) {
+    clearTimeout(excludeTapTimer);
+    excludeTapTimer = null;
+  }
+}
+
+function onSingleTapToggle(r, c) {
+  if (!game) return;
+  clearHintClass();
+  const res = game.toggleExclude(r, c);
+  if (!res.ok) {
+    if (res.reason === "confirmed") {
+      message("已确认的小马位不能改叉叉，请先点「重来」～");
+    }
+    return;
+  }
+  renderBoard();
+  if (res.action === "exclude") {
+    sfx.exclude();
+    message("这一格画上叉叉啦～也可以按住左键拖一串");
+  } else {
+    sfx.unexclude();
+    message("叉叉取消了～");
+  }
+}
+
+function renderBoard() {
+  clearHintClass();
+  if (!game) return;
+  const n = game.n;
+  boardEl.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+  boardEl.style.gridTemplateRows = `repeat(${n}, minmax(0, 1fr))`;
+  boardEl.innerHTML = "";
+
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.role = "gridcell";
+      cell.dataset.r = String(r);
+      cell.dataset.c = String(c);
+      const reg = game.regions[r][c];
+      cell.style.background = game.colors[reg];
+      cell.style.touchAction = "none";
+
+      if (game.isConfirmed(r, c)) {
+        cell.classList.add("has-pony");
+        const pony = document.createElement("span");
+        pony.className = "pony";
+        pony.textContent = "🐴";
+        pony.setAttribute("aria-hidden", "true");
+        cell.appendChild(pony);
+      } else if (game.isExcluded(r, c)) {
+        cell.classList.add("cell-excluded");
+        const x = document.createElement("span");
+        x.className = "mark-x";
+        x.textContent = "✕";
+        x.setAttribute("aria-hidden", "true");
+        cell.appendChild(x);
+      }
+
+      boardEl.appendChild(cell);
+    }
+  }
+}
+
+function flashCell(r, c, cls = "invalid-flash") {
+  const el = boardEl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+  if (!el) return;
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), 450);
+}
+
+function onDoubleConfirm(r, c) {
+  if (!game) return;
+  clearHintClass();
+  if (game.isSolved()) {
+    message("已经全部找对啦～");
+    return;
+  }
+
+  const res = game.tryConfirm(r, c);
+  if (!res.ok) {
+    if (res.reason === "excluded") {
+      message("这里有叉叉，先单击去掉或从叉叉格拖过擦掉，再双击确认小马～");
+      flashCell(r, c);
+    }
+    return;
+  }
+
+  if (res.duplicate) {
+    message("这一格已经确认过啦");
+    return;
+  }
+
+  if (res.correct) {
+    renderBoard();
+    if (game.isSolved()) {
+      sfx.win();
+      message("太棒了！全部找对，进入下一关～ 🌸");
+      window.setTimeout(() => advanceLevel(), 650);
+      return;
+    }
+    sfx.confirmOk();
+    message("对啦！继续找出剩下的小马～");
+    return;
+  }
+
+  lives -= 1;
+  renderLives();
+  sfx.wrong();
+  message("这一格没有小马……失去 1 条命 QAQ");
+  flashCell(r, c);
+
+  if (lives <= 0) {
+    sfx.lifeReset();
+    message("命用完了，本关重置：叉叉和确认都会清空，重新来过～");
+    game.reset();
+    lives = MAX_LIVES;
+    renderLives();
+    renderBoard();
+  }
+}
+
+function advanceLevel() {
+  if (!game) return;
+  if (isEndlessMode()) {
+    onNewPuzzle();
+  } else {
+    const i = getPracticeIndex();
+    const next = (i + 1) % HANDCRAFTED_LEVELS.length;
+    selectMode.value = `p${next}`;
+    mountPractice(next);
+  }
+}
+
+function showHint() {
+  if (!game) return;
+  clearHintClass();
+  if (game.isSolved()) {
+    message(isEndlessMode() ? "已经全部找对啦，等进入下一关或点「新题」～" : "已经全部找对啦～");
+    return;
+  }
+  const h = game.getHintCell();
+  if (!h) {
+    message("暂时没有更温柔的线索，要么重来理清一下？");
+    return;
+  }
+  const el = boardEl.querySelector(`.cell[data-r="${h.r}"][data-c="${h.c}"]`);
+  if (el) {
+    el.classList.add("hint-pulse");
+    message(`提示：留意第 ${h.r + 1} 行附近，想想谜底可能蹲在哪～`);
+    hintTimer = window.setTimeout(() => {
+      el.classList.remove("hint-pulse");
+    }, 4200);
+  }
+}
+
+function onNewPuzzle() {
+  if (!isEndlessMode()) return;
+  const n = parseInt(selectN.value, 10) || 5;
+  const entry = generateOneEndless(n);
+  if (!entry) {
+    message("生成稍微卡了一下，再点一次「新题」或换小规格试试～");
+    return;
+  }
+  pushEndlessEntry(entry);
+  mountFromEndlessEntry(entry);
+}
+
+function onBack() {
+  if (!isEndlessMode() || endlessPos <= 0) return;
+  endlessPos--;
+  mountFromEndlessEntry(endlessStack[endlessPos]);
+}
+
+function onModeChange() {
+  clearHintClass();
+  if (isEndlessMode()) {
+    selectN.disabled = false;
+    ensureEndlessBoot();
+  } else {
+    selectN.disabled = true;
+    const i = getPracticeIndex();
+    if (i >= 0) mountPractice(i);
+  }
+}
+
+function bootstrap() {
+  if (!tryLoadUrlPuzzle()) {
+    selectMode.value = "endless";
+    ensureEndlessBoot();
+  } else {
+    mountFromEndlessEntry(endlessStack[endlessPos]);
+  }
+}
+
+document.getElementById("btn-hint").addEventListener("click", showHint);
+
+document.getElementById("btn-reset").addEventListener("click", () => {
+  if (!game) return;
+  clearHintClass();
+  clearExcludeTapTimer();
+  endPaintDrag({});
+  game.reset();
+  lives = MAX_LIVES;
+  renderLives();
+  renderBoard();
+  sfx.reset();
+  message("本关重来：叉叉与确认清空，命数恢复到 3～");
+});
+
+btnBack.addEventListener("click", onBack);
+
+btnNew.addEventListener("click", onNewPuzzle);
+
+selectMode.addEventListener("change", onModeChange);
+
+selectN.addEventListener("change", () => {
+  if (!isEndlessMode()) return;
+  message(`已选 ${selectN.value}×${selectN.value}，点「新题」生成新盘面`);
+});
+
+document.getElementById("btn-rules").addEventListener("click", () => {
+  rulesDialog.showModal?.();
+});
+
+function hasSeenRules() {
+  try {
+    return localStorage.getItem(RULES_SEEN_KEY) === "1";
+  } catch (_) {
+    return false;
+  }
+}
+
+function markRulesSeen() {
+  try {
+    localStorage.setItem(RULES_SEEN_KEY, "1");
+  } catch (_) {}
+}
+
+rulesDialog.addEventListener("close", () => {
+  markRulesSeen();
+});
+
+document.body.addEventListener(
+  "pointerdown",
+  () => {
+    sfx.unlock();
+  },
+  { once: true, passive: true }
+);
+
+boardEl.addEventListener("pointerdown", onBoardPointerDown);
+boardEl.addEventListener("pointermove", onBoardPointerMove);
+boardEl.addEventListener("pointerup", endPaintDrag);
+boardEl.addEventListener("pointercancel", endPaintDrag);
+
+boardEl.addEventListener("click", (ev) => {
+  const cell = ev.target.closest && ev.target.closest(".cell");
+  if (!cell || !boardEl.contains(cell)) return;
+  if (ignoreNextBoardClick) {
+    ignoreNextBoardClick = false;
+    if (ignoreBoardClickTimer) {
+      clearTimeout(ignoreBoardClickTimer);
+      ignoreBoardClickTimer = 0;
+    }
+    return;
+  }
+  const r = parseInt(cell.dataset.r, 10);
+  const c = parseInt(cell.dataset.c, 10);
+  if (Number.isNaN(r) || Number.isNaN(c)) return;
+  if (ev.detail >= 2) {
+    clearExcludeTapTimer();
+    ev.preventDefault();
+    onDoubleConfirm(r, c);
+    return;
+  }
+  if (ev.detail === 1) {
+    clearExcludeTapTimer();
+    excludeTapTimer = window.setTimeout(() => {
+      excludeTapTimer = null;
+      onSingleTapToggle(r, c);
+    }, SINGLE_TAP_MS);
+  }
+});
+
+function showRulesOnFirstVisitOnly() {
+  if (hasSeenRules()) return;
+  if (typeof rulesDialog.showModal !== "function") return;
+  requestAnimationFrame(() => {
+    try {
+      rulesDialog.showModal();
+    } catch (_) {}
+  });
+}
+
+bootstrap();
+showRulesOnFirstVisitOnly();
+
+</script>
+</body>
+</html>

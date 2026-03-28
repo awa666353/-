@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>小马牧场 · 一格一伴</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-emoji" aria-hidden="true">🐴</span>
+        <div class="brand-text">
+          <h1>小马牧场</h1>
+          <p class="tagline">一格一伴 · 各安其所</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost" id="btn-rules" title="玩法说明">玩法</button>
+        <button type="button" class="btn btn-soft" id="btn-hint">轻柔提示</button>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <div class="level-pill">
+        <span id="level-label">随机草场</span>
+        <span class="dim" id="level-sub">5×5</span>
+        <span class="dim lives-inline" id="lives-line" aria-live="polite">本关命数：❤️❤️❤️ 3/3</span>
+      </div>
+      <div class="toolbar-btns">
+        <button type="button" class="btn btn-ghost" id="btn-back" aria-label="上一题">←</button>
+        <button type="button" class="btn btn-ghost" id="btn-reset" aria-label="重置本关">重来</button>
+        <button type="button" class="btn btn-soft btn-compact" id="btn-new" aria-label="新一题">新题</button>
+      </div>
+    </section>
+
+    <section class="toolbar-extra">
+      <label class="field">
+        <span class="field-label">规格</span>
+        <select id="select-n" class="select" title="无尽模式下新题的棋盘边长">
+          <option value="4">4×4</option>
+          <option value="5" selected>5×5</option>
+          <option value="6">6×6</option>
+          <option value="7">7×7</option>
+          <option value="8">8×8</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">题库</span>
+        <select id="select-mode" class="select" title="无尽随机或固定练习关">
+          <option value="endless" selected>无尽随机（可刷新）</option>
+          <option value="p0">练习 · 萌芽 4×4</option>
+          <option value="p1">练习 · 薄荷 5×5</option>
+          <option value="p2">练习 · 薰衣草 6×6</option>
+          <option value="p3">练习 · 星莓 7×7</option>
+        </select>
+      </label>
+    </section>
+
+    <main class="main">
+      <div class="board-wrap">
+        <div class="board-card">
+          <div id="board" class="board" role="grid" aria-label="牧场棋盘"></div>
+          <p class="hint-line" id="status-line">首次打开会弹规则 · 单击切换叉叉，也可左键拖过 · 双击确认小马 · 每关 3 条命</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>谜底唯一 · 单击或拖叉 · 双击确认 · 首访弹规则 · 无尽可分享链接</span>
+    </footer>
+  </div>
+
+  <dialog id="rules-dialog" class="modal">
+    <form method="dialog" class="modal-inner">
+      <h2>怎么玩</h2>
+      <ul class="rules-list">
+        <li>棋盘是 <strong>N×N</strong>，被分成 <strong>N 个颜色牧场</strong>。</li>
+        <li>放 <strong>N 匹小马</strong>：每个牧场、每一行、每一列都恰好一匹。</li>
+        <li>任意两匹马在 <strong>上下左右与四个斜角</strong> 都不能挨着。</li>
+        <li>本关答案<strong>只有一个</strong>；按「轻柔提示」只会帮你缩小思路，不会直接贴答案。</li>
+        <li><strong>单击</strong>格子可切换这一格的叉叉（有则去掉、无则画上）。<strong>按住左键拖过</strong>可连续画叉；从<strong>已有叉的格子起拖</strong>再扫过可擦掉多格。</li>
+        <li><strong>仅第一次</strong>打开本页会自动弹出说明（已用本机记住）；之后请点右上角「玩法」随时查看。</li>
+        <li>每关 <strong>3 条命</strong>：双击错一格扣 1 条，归零则清空本关叉叉与确认并重来；<strong>全部双击正确</strong>自动进入下一关。</li>
+        <li><strong>无尽随机</strong>可一直点「新题」刷新；地址栏带 <code>?n=边长&amp;seed=种子</code> 可复现同一盘。</li>
+      </ul>
+      <button type="submit" class="btn btn-primary modal-close">知道啦</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
